@@ -6,8 +6,8 @@ import Foundation
 ///
 /// Everything runs on the main run loop inside a single CGEventTap callback, so
 /// there is no locking and no allocation on the hot path besides the events we post.
-final class HyperKey {
-    static let shared = HyperKey()
+final class ModifierTap {
+    static let shared = ModifierTap()
 
     /// macOS virtual key code for F18 (kVK_F18).
     static let triggerKeyCode: Int64 = 0x4F
@@ -59,7 +59,7 @@ final class HyperKey {
             options: .defaultTap,
             eventsOfInterest: mask,
             callback: { proxy, type, event, _ in
-                HyperKey.shared.handle(proxy: proxy, type: type, event: event)
+                ModifierTap.shared.handle(proxy: proxy, type: type, event: event)
             },
             userInfo: nil
         ) else { return false }

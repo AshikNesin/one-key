@@ -8,7 +8,7 @@ import notify
 /// That keeps it at ~2–3 MB instead of the ~12–20 MB any AppKit UI costs.
 enum Engine {
     private static let remapper = KeyRemapper()
-    private static let hyper = HyperKey.shared
+    private static let modifierTap = ModifierTap.shared
     private static var keepAlive: [AnyObject] = []
 
     static func run() -> Never {
@@ -37,7 +37,7 @@ enum Engine {
             signal(sig, SIG_IGN)
             let src = DispatchSource.makeSignalSource(signal: sig, queue: .main)
             src.setEventHandler {
-                hyper.stop()
+                modifierTap.stop()
                 remapper.deactivate()
                 exit(0)
             }
@@ -51,17 +51,17 @@ enum Engine {
 
     private static func startOrStop() {
         let trusted = AXIsProcessTrusted()
-        if trusted && !hyper.isRunning {
+        if trusted && !modifierTap.isRunning {
             // Only remap once the tap is live, so Caps Lock never becomes a dead key.
-            if hyper.start() { remapper.activate() }
-        } else if !trusted && hyper.isRunning {
-            hyper.stop()
+            if modifierTap.start() { remapper.activate() }
+        } else if !trusted && modifierTap.isRunning {
+            modifierTap.stop()
             remapper.deactivate()
         }
     }
 
     private static func loadSettings() {
         CFPreferencesAppSynchronize(Shared.bundleID as CFString)
-        hyper.escapeOnTap = UserDefaults.standard.bool(forKey: Shared.Key.escapeOnTap)
+        modifierTap.escapeOnTap = UserDefaults.standard.bool(forKey: Shared.Key.escapeOnTap)
     }
 }

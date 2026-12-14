@@ -71,7 +71,7 @@ The engine uses two layers, each picked to avoid the usual glitches:
    no LED, no built-in Caps Lock delay, no stuck caps state. The mapping is re-applied
    whenever a keyboard is connected, and Caps Lock is switched off at startup so it can't get
    stuck on.
-2. **F18 → `⌃⌥⌘⇧` in a `CGEventTap`** (`HyperKey.swift`).
+2. **F18 → `⌃⌥⌘⇧` in a `CGEventTap`** (`ModifierTap.swift`).
    While F18 is held, every key and mouse-button event gets the four modifier flags added.
    OruKey also posts real modifier down/up events, so shortcut recorders and apps that watch
    modifier state see Hyper too. If macOS ever turns the tap off (timeouts, secure input),
