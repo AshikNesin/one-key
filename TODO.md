@@ -31,7 +31,5 @@ Pending work for OruKey. Check items off (or delete them) as they ship.
 
 ## Housekeeping
 
-- [ ] **Local folder name**: rename `~/Code/one-key` to `~/Code/orukey` and update the T3 Code
-      project to match.
 - [ ] **Upgrade note**: people upgrading from OneKey must remove its old Accessibility and Login
       Items entries by hand; mention this in the first release notes.
