@@ -1,0 +1,40 @@
+RegistryID  Key                   Value
+1000005e1   UserKeyMapping   (
+        {
+        HIDKeyboardModifierMappingDst = 30064771181;
+        HIDKeyboardModifierMappingSrc = 30064771129;
+    }
+)
+10000090f   UserKeyMapping   (
+        {
+        HIDKeyboardModifierMappingDst = 30064771181;
+        HIDKeyboardModifierMappingSrc = 30064771129;
+    }
+)
+1000005f3   UserKeyMapping   (
+        {
+        HIDKeyboardModifierMappingDst = 30064771181;
+        HIDKeyboardModifierMappingSrc = 30064771129;
+    }
+)
+1000008b9   UserKeyMapping   (
+        {
+        HIDKeyboardModifierMappingDst = 30064771181;
+        HIDKeyboardModifierMappingSrc = 30064771129;
+    }
+)
+100000921   UserKeyMapping   (
+        {
+        HIDKeyboardModifierMappingDst = 30064771181;
+        HIDKeyboardModifierMappingSrc = 30064771129;
+    }
+)
+100000933   UserKeyMapping   (
+        {
+        HIDKeyboardModifierMappingDst = 30064771181;
+        HIDKeyboardModifierMappingSrc = 30064771129;
+    }
+)
+100000c61   UserKeyMapping   (
+        {
+        HIDKeyboardModifierMappingDst = 30064771181;

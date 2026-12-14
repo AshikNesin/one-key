@@ -58,16 +58,21 @@ final class KeyRemapper {
     // MARK: hidutil
 
     private static func set(_ mappings: [(src: UInt64, dst: UInt64)]) {
-        let items = mappings.map {
+        let items = uniqueBySource(mappings).map {
             "{\"HIDKeyboardModifierMappingSrc\":\($0.src),\"HIDKeyboardModifierMappingDst\":\($0.dst)}"
         }
         hidutil(["property", "--set", "{\"UserKeyMapping\":[\(items.joined(separator: ","))]}"])
     }
 
     private static func currentMappings() -> [(src: UInt64, dst: UInt64)] {
-        let out = hidutil(["property", "--get", "UserKeyMapping"])
-        // Output is an old-style plist array of dicts; parse each `{ ... }` block.
-        return out.components(separatedBy: "{").dropFirst().compactMap { block in
+        parseMappings(hidutil(["property", "--get", "UserKeyMapping"]))
+    }
+
+    /// Parses `hidutil property --get UserKeyMapping`. Recent macOS prints the property once per
+    /// HID service (often 100+ times), so each source key is kept once, first occurrence wins.
+    static func parseMappings(_ output: String) -> [(src: UInt64, dst: UInt64)] {
+        // Each mapping is an old-style plist dict; parse each `{ ... }` block.
+        let all: [(src: UInt64, dst: UInt64)] = output.components(separatedBy: "{").dropFirst().compactMap { block in
             func value(_ key: String) -> UInt64? {
                 guard let r = block.range(of: "\(key) = ") else { return nil }
                 return UInt64(block[r.upperBound...].prefix { $0.isNumber })
@@ -76,6 +81,12 @@ final class KeyRemapper {
                   let dst = value("HIDKeyboardModifierMappingDst") else { return nil }
             return (src, dst)
         }
+        return uniqueBySource(all)
+    }
+
+    static func uniqueBySource(_ mappings: [(src: UInt64, dst: UInt64)]) -> [(src: UInt64, dst: UInt64)] {
+        var seen = Set<UInt64>()
+        return mappings.filter { seen.insert($0.src).inserted }
     }
 
     @discardableResult

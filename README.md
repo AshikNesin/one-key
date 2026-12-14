@@ -88,6 +88,7 @@ mapping comes back.
 make            # build build/OruKey.app
 make run        # build and open the settings window
 make install    # install to /Applications and restart the engine on the new build
+make test       # run the unit tests
 make clean
 ```
 

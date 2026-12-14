@@ -12,9 +12,15 @@ SIGN_ID    ?= -
 MIN_MACOS  := 13.0
 SWIFTFLAGS := -O -whole-module-optimization -swift-version 5 -module-cache-path build/cache
 
-.PHONY: all clean install run
+.PHONY: all clean install run test
 
 all: $(BIN)
+
+# Unit tests for the pure parts of KeyRemapper (no XCTest; runs with the Command Line Tools).
+test:
+	@mkdir -p build/obj
+	swiftc -swift-version 5 -module-cache-path build/cache Sources/KeyRemapper.swift Tests/main.swift -o build/obj/tests
+	./build/obj/tests
 
 $(BIN): $(SOURCES) $(RESOURCES)
 	@mkdir -p $(APP)/Contents/MacOS $(APP)/Contents/Library/LaunchAgents build/obj
