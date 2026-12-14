@@ -7,7 +7,7 @@
 	<key>CFBundleDisplayName</key>
 	<string>OneKey</string>
 	<key>CFBundleIdentifier</key>
-	<string>dev.onekey.OneKey</string>
+	<string>io.nesin.OneKey</string>
 	<key>CFBundleExecutable</key>
 	<string>OneKey</string>
 	<key>CFBundlePackageType</key>

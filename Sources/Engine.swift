@@ -1,0 +1,62 @@
+import ApplicationServices
+import Foundation
+import notify
+
+/// The always-running part of OneKey, started by launchd as a LaunchAgent.
+///
+/// It deliberately never touches AppKit: no NSApplication, no windows, no menu bar item.
+/// That keeps it at ~2–3 MB instead of the ~12–20 MB any AppKit UI costs.
+enum Engine {
+    private static let remapper = KeyRemapper()
+    private static let hyper = HyperKey.shared
+    private static var keepAlive: [AnyObject] = []
+
+    static func run() -> Never {
+        loadSettings()
+
+        // The settings window pings us after changing a preference.
+        var token: Int32 = 0
+        notify_register_dispatch(Shared.settingsChanged, &token, .main) { _ in loadSettings() }
+
+        // Start now if we can; otherwise this check picks it up once Accessibility is granted.
+        // It also stops cleanly if permission is revoked, so Caps Lock is never left dead.
+        startOrStop()
+        let timer = DispatchSource.makeTimerSource(queue: .main)
+        timer.schedule(deadline: .now() + 2, repeating: 2, leeway: .seconds(1))
+        timer.setEventHandler { startOrStop() }
+        timer.resume()
+        keepAlive.append(timer)
+
+        // launchd sends SIGTERM when the agent is disabled, at logout and on upgrade.
+        for sig in [SIGTERM, SIGINT, SIGHUP] {
+            signal(sig, SIG_IGN)
+            let src = DispatchSource.makeSignalSource(signal: sig, queue: .main)
+            src.setEventHandler {
+                hyper.stop()
+                remapper.deactivate()
+                exit(0)
+            }
+            src.resume()
+            keepAlive.append(src)
+        }
+
+        CFRunLoopRun()
+        exit(0)
+    }
+
+    private static func startOrStop() {
+        let trusted = AXIsProcessTrusted()
+        if trusted && !hyper.isRunning {
+            // Only remap once the tap is live, so Caps Lock never becomes a dead key.
+            if hyper.start() { remapper.activate() }
+        } else if !trusted && hyper.isRunning {
+            hyper.stop()
+            remapper.deactivate()
+        }
+    }
+
+    private static func loadSettings() {
+        CFPreferencesAppSynchronize(Shared.bundleID as CFString)
+        hyper.escapeOnTap = UserDefaults.standard.bool(forKey: Shared.Key.escapeOnTap)
+    }
+}
