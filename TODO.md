@@ -8,7 +8,7 @@ Pending work for OruKey. Check items off (or delete them) as they ship.
       `G6F5XSRP34` (Xcode → Settings → Accounts → Manage Certificates → **+**). Account Holder only.
 - [ ] **Notary credentials**: store them in the keychain with an app-specific password:
       `xcrun notarytool store-credentials orukey --apple-id <apple-id> --team-id G6F5XSRP34`
-- [ ] **Commit `make release`**: the target and `scripts/release.sh` are written but not committed yet.
+- [x] **`make release`**: signs with Developer ID, notarizes, staples and zips (`scripts/release.sh`).
 - [ ] **Notarize v1.0.0**: run `make release`; confirm Gatekeeper accepts the stapled app on a
       second Mac (or a fresh user account).
 - [ ] **GitHub Release**: publish `v1.0.0` with `build/release/OruKey-1.0.0.zip` attached.

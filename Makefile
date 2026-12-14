@@ -9,10 +9,14 @@ OLD_AGENT  := gui/$(shell id -u)/io.nesin.OneKey.engine
 # certificate; otherwise the app is ad-hoc signed.
 -include local.mk
 SIGN_ID    ?= -
+# `make release`: Developer ID identity and notarytool keychain profile (override in local.mk).
+RELEASE_ID     ?= Developer ID Application: Nesin Technologies LLP (G6F5XSRP34)
+NOTARY_PROFILE ?= orukey
+VERSION    := $(shell /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Resources/Info.plist)
 MIN_MACOS  := 13.0
 SWIFTFLAGS := -O -whole-module-optimization -swift-version 5 -module-cache-path build/cache
 
-.PHONY: all clean install run test
+.PHONY: all clean install run test release
 
 all: $(BIN)
 
@@ -43,6 +47,10 @@ install: $(BIN)
 	cp -R $(APP) /Applications/OruKey.app
 	-launchctl kickstart -k $(AGENT) 2>/dev/null
 	@echo "Installed to /Applications/OruKey.app"
+
+# Developer ID sign + notarize + staple a copy in build/release, then zip it for download.
+release: $(BIN)
+	@APP="$(APP)" RELEASE_ID="$(RELEASE_ID)" NOTARY_PROFILE="$(NOTARY_PROFILE)" VERSION="$(VERSION)" scripts/release.sh
 
 run: $(BIN)
 	open $(APP)

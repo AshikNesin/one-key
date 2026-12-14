@@ -89,8 +89,31 @@ make            # build build/OruKey.app
 make run        # build and open the settings window
 make install    # install to /Applications and restart the engine on the new build
 make test       # run the unit tests
+make release    # Developer ID sign, notarize and zip (see below)
 make clean
 ```
+
+## Releasing a notarized build
+
+`make release` signs a copy of the app with your **Developer ID** certificate (hardened runtime
+and secure timestamp), sends it to Apple's notary service, staples the ticket, and writes
+`build/release/OruKey-<version>.zip` for download. Your everyday build in `build/` isn't changed.
+
+One-time setup:
+
+1. Create a **Developer ID Application** certificate: Xcode → Settings → Accounts → your team →
+   Manage Certificates → **+** → Developer ID Application. Only the team's Account Holder can
+   create one, unless Admins have been given access to cloud-managed Developer ID certificates.
+2. Store notary credentials in the keychain, using an app-specific password from
+   [account.apple.com](https://account.apple.com):
+   ```sh
+   xcrun notarytool store-credentials orukey --apple-id <you@example.com> --team-id <TEAMID>
+   ```
+
+The defaults are `RELEASE_ID := Developer ID Application: Nesin Technologies LLP (G6F5XSRP34)` and
+`NOTARY_PROFILE := orukey`; override either in `local.mk`. The version comes from
+`CFBundleShortVersionString` in `Resources/Info.plist`. If notarization is rejected, the script
+prints Apple's log.
 
 ## Troubleshooting
 
