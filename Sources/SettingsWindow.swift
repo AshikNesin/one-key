@@ -3,7 +3,7 @@ import ApplicationServices
 import ServiceManagement
 import notify
 
-/// The window shown when you open OneKey.app. It only edits settings and
+/// The window shown when you open OruKey.app. It only edits settings and
 /// starts/stops the background engine; quitting it doesn't affect the Hyper key.
 final class SettingsWindow: NSObject, NSApplicationDelegate {
     private let agent = SMAppService.agent(plistName: Shared.agentPlist)
@@ -11,7 +11,7 @@ final class SettingsWindow: NSObject, NSApplicationDelegate {
     private var window: NSWindow!
     private let statusLabel = NSTextField(labelWithString: "")
     private let actionButton = NSButton(title: "", target: nil, action: nil)
-    private let enableBox = NSButton(checkboxWithTitle: "Enable OneKey (runs in the background and at login)",
+    private let enableBox = NSButton(checkboxWithTitle: "Enable OruKey (runs in the background and at login)",
                                      target: nil, action: nil)
     private let escapeBox = NSButton(checkboxWithTitle: "Quick press of Caps Lock sends Escape",
                                      target: nil, action: nil)
@@ -28,14 +28,21 @@ final class SettingsWindow: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // Earlier versions registered the whole app as a login item; the engine replaces that.
+        // Early builds registered the whole app as a login item; the engine replaces that.
         if SMAppService.mainApp.status == .enabled { try? SMAppService.mainApp.unregister() }
 
         // First launch: turn it on, so installing and opening the app is all it takes.
         if !defaults.bool(forKey: Shared.Key.didFirstRun) {
             defaults.set(true, forKey: Shared.Key.didFirstRun)
+            // Carry over the Escape setting from OneKey, the app's previous name.
+            if let old = UserDefaults(suiteName: Shared.Legacy.bundleID),
+               old.object(forKey: Shared.Key.escapeOnTap) != nil {
+                defaults.set(old.bool(forKey: Shared.Key.escapeOnTap), forKey: Shared.Key.escapeOnTap)
+            }
             setEnabled(true)
         }
+        // Stop a leftover OneKey engine (the new engine does this too when it starts).
+        Shared.Legacy.stopEngine()
 
         buildMenu()
         buildWindow()
@@ -65,7 +72,7 @@ final class SettingsWindow: NSObject, NSApplicationDelegate {
 
         statusLabel.font = .systemFont(ofSize: NSFont.systemFontSize, weight: .medium)
         let note = NSTextField(wrappingLabelWithString:
-            "OneKey has no menu bar icon. Open it again from Applications to change these settings.")
+            "OruKey has no menu bar icon. Open it again from Applications to change these settings.")
         note.textColor = .secondaryLabelColor
         note.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
 
@@ -80,7 +87,7 @@ final class SettingsWindow: NSObject, NSApplicationDelegate {
 
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 380, height: 10),
                           styleMask: [.titled, .closable], backing: .buffered, defer: false)
-        window.title = "OneKey"
+        window.title = "OruKey"
         window.isReleasedWhenClosed = false
         window.contentView = stack
         window.center()
@@ -113,7 +120,7 @@ final class SettingsWindow: NSObject, NSApplicationDelegate {
                     "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
             }))
         case .requiresApproval:
-            show("Allow OneKey under Login Items", button: ("Open Login Items…", {
+            show("Allow OruKey under Login Items", button: ("Open Login Items…", {
                 SMAppService.openSystemSettingsLoginItems()
             }))
         default:

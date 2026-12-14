@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleName</key>
-	<string>OneKey</string>
+	<string>OruKey</string>
 	<key>CFBundleDisplayName</key>
-	<string>OneKey</string>
+	<string>OruKey</string>
 	<key>CFBundleIdentifier</key>
-	<string>io.nesin.OneKey</string>
+	<string>io.nesin.OruKey</string>
 	<key>CFBundleExecutable</key>
-	<string>OneKey</string>
+	<string>OruKey</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

@@ -3,16 +3,16 @@
 <plist version="1.0">
 <dict>
 	<key>Label</key>
-	<string>io.nesin.OneKey.engine</string>
+	<string>io.nesin.OruKey.engine</string>
 	<key>BundleProgram</key>
-	<string>Contents/MacOS/OneKey</string>
+	<string>Contents/MacOS/OruKey</string>
 	<key>ProgramArguments</key>
 	<array>
-		<string>OneKey</string>
+		<string>OruKey</string>
 		<string>--engine</string>
 	</array>
 	<key>AssociatedBundleIdentifiers</key>
-	<string>io.nesin.OneKey</string>
+	<string>io.nesin.OruKey</string>
 	<key>RunAtLoad</key>
 	<true/>
 	<!-- Restart after a crash; a clean exit (disabled from settings) stays stopped. -->

@@ -2,7 +2,7 @@ import ApplicationServices
 import Foundation
 import notify
 
-/// The always-running part of OneKey, started by launchd as a LaunchAgent.
+/// The always-running part of OruKey, started by launchd as a LaunchAgent.
 ///
 /// It deliberately never touches AppKit: no NSApplication, no windows, no menu bar item.
 /// That keeps it at ~2–3 MB instead of the ~12–20 MB any AppKit UI costs.
@@ -12,6 +12,11 @@ enum Engine {
     private static var keepAlive: [AnyObject] = []
 
     static func run() -> Never {
+        // Upgrading from OneKey: stop its engine first. On exit it restores the key mapping it
+        // saved, which would drop our Caps Lock remap, so re-apply ours once it's gone.
+        if Shared.Legacy.stopEngine() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { remapper.reapplySoon() }
+        }
         loadSettings()
 
         // The settings window pings us after changing a preference.
