@@ -76,13 +76,17 @@ final class SettingsWindow: NSObject, NSApplicationDelegate {
         note.textColor = .secondaryLabelColor
         note.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
 
-        let stack = NSStackView(views: [statusLabel, actionButton, enableBox, escapeBox, note])
+        let footer = LinkButton(title: "Built by Nesin Technologies LLP",
+                                url: URL(string: "https://nesin.io/orukey/")!)
+
+        let stack = NSStackView(views: [statusLabel, actionButton, enableBox, escapeBox, note, footer])
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 12
         stack.edgeInsets = NSEdgeInsets(top: 20, left: 20, bottom: 20, right: 20)
         stack.setCustomSpacing(16, after: actionButton)
         stack.setCustomSpacing(16, after: escapeBox)
+        stack.setCustomSpacing(10, after: note)
         note.preferredMaxLayoutWidth = 340
 
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 380, height: 10),
@@ -157,4 +161,40 @@ final class SettingsWindow: NSObject, NSApplicationDelegate {
             NSAlert(error: error).runModal()
         }
     }
+}
+
+/// Small secondary-coloured text link: pointing-hand cursor and underline on hover.
+private final class LinkButton: NSButton {
+    private let url: URL
+
+    init(title: String, url: URL) {
+        self.url = url
+        super.init(frame: .zero)
+        isBordered = false
+        setButtonType(.momentaryChange)
+        target = self
+        action = #selector(openURL)
+        toolTip = url.absoluteString
+        setTitle(title, underlined: false)
+        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+                                       owner: self, userInfo: nil))
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    // Borderless buttons pad their title; align the text with the labels above.
+    override var alignmentRectInsets: NSEdgeInsets { NSEdgeInsets(top: 0, left: 2.5, bottom: 0, right: 2.5) }
+    override func resetCursorRects() { addCursorRect(bounds, cursor: .pointingHand) }
+    override func mouseEntered(with event: NSEvent) { setTitle(title, underlined: true) }
+    override func mouseExited(with event: NSEvent) { setTitle(title, underlined: false) }
+
+    private func setTitle(_ text: String, underlined: Bool) {
+        attributedTitle = NSAttributedString(string: text, attributes: [
+            .font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize),
+            .foregroundColor: NSColor.secondaryLabelColor,
+            .underlineStyle: underlined ? NSUnderlineStyle.single.rawValue : 0,
+        ])
+    }
+
+    @objc private func openURL() { NSWorkspace.shared.open(url) }
 }
